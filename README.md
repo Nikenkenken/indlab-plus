@@ -25,3 +25,7 @@ Halaman jadwal menampilkan booking aktif lintas mahasiswa dalam minggu kerja (Se
 ## Koneksi database
 
 Default XAMPP: host `localhost`, database `db_peminjaman_lab`, user `root`, password kosong. Bila konfigurasi MySQL berbeda, atur environment variable `INDLAB_DB_HOST`, `INDLAB_DB_NAME`, `INDLAB_DB_USER`, dan `INDLAB_DB_PASSWORD` untuk Apache/PHP.
+
+## Lisensi
+
+Proyek ini menggunakan lisensi [MIT](./LICENSE).
