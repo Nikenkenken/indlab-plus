@@ -1,16 +1,38 @@
 -- IndLab+ catalog and multi-slot booking extension.
 -- Safe to import repeatedly: existing catalog rows are preserved.
 
-ALTER TABLE alat
-    ADD COLUMN IF NOT EXISTS foto VARCHAR(255) NULL AFTER nama_alat;
+DROP PROCEDURE IF EXISTS indlab_add_column_if_missing;
+DELIMITER //
+CREATE PROCEDURE indlab_add_column_if_missing(
+    IN p_table VARCHAR(64),
+    IN p_column VARCHAR(64),
+    IN p_definition VARCHAR(255)
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = p_table
+          AND COLUMN_NAME = p_column
+    ) THEN
+        SET @indlab_sql = CONCAT(
+            'ALTER TABLE `', REPLACE(p_table, '`', '``'),
+            '` ADD COLUMN `', REPLACE(p_column, '`', '``'),
+            '` ', p_definition
+        );
+        PREPARE indlab_stmt FROM @indlab_sql;
+        EXECUTE indlab_stmt;
+        DEALLOCATE PREPARE indlab_stmt;
+    END IF;
+END//
+DELIMITER ;
 
-ALTER TABLE ruangan
-    ADD COLUMN IF NOT EXISTS foto VARCHAR(255) NULL AFTER nama_ruangan;
-
-ALTER TABLE booking
-    ADD COLUMN IF NOT EXISTS kontak_whatsapp VARCHAR(30) NULL AFTER id_pengguna_penanggung_jawab,
-    ADD COLUMN IF NOT EXISTS konfirmasi_kontak TINYINT(1) NOT NULL DEFAULT 0 AFTER kontak_whatsapp,
-    ADD COLUMN IF NOT EXISTS catatan_aslab TEXT NULL AFTER konfirmasi_kontak;
+CALL indlab_add_column_if_missing('alat', 'foto', 'VARCHAR(255) NULL AFTER `nama_alat`');
+CALL indlab_add_column_if_missing('ruangan', 'foto', 'VARCHAR(255) NULL AFTER `nama_ruangan`');
+CALL indlab_add_column_if_missing('booking', 'kontak_whatsapp', 'VARCHAR(30) NULL AFTER `id_pengguna_penanggung_jawab`');
+CALL indlab_add_column_if_missing('booking', 'konfirmasi_kontak', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER `kontak_whatsapp`');
+CALL indlab_add_column_if_missing('booking', 'catatan_aslab', 'TEXT NULL AFTER `konfirmasi_kontak`');
+DROP PROCEDURE indlab_add_column_if_missing;
 
 CREATE TABLE IF NOT EXISTS booking_jadwal (
     id_jadwal INT NOT NULL AUTO_INCREMENT,
@@ -26,27 +48,27 @@ CREATE TABLE IF NOT EXISTS booking_jadwal (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO laboratorium (nama_lab, fungsi_lab)
-SELECT 'Laboratorium Ergonomi dan Desain Sistem Kerja', NULL
+SELECT 'Laboratorium Ergonomi dan Desain Sistem Kerja', ''
 WHERE NOT EXISTS (SELECT 1 FROM laboratorium WHERE nama_lab = 'Laboratorium Ergonomi dan Desain Sistem Kerja');
 
 INSERT INTO laboratorium (nama_lab, fungsi_lab)
-SELECT 'Laboratorium Sistem Industri Terintegrasi', NULL
+SELECT 'Laboratorium Sistem Industri Terintegrasi', ''
 WHERE NOT EXISTS (SELECT 1 FROM laboratorium WHERE nama_lab = 'Laboratorium Sistem Industri Terintegrasi');
 
 INSERT INTO laboratorium (nama_lab, fungsi_lab)
-SELECT 'Laboratorium Simulation Decision Support System', NULL
+SELECT 'Laboratorium Simulation Decision Support System', ''
 WHERE NOT EXISTS (SELECT 1 FROM laboratorium WHERE nama_lab = 'Laboratorium Simulation Decision Support System');
 
 INSERT INTO laboratorium (nama_lab, fungsi_lab)
-SELECT 'Laboratorium Supply Chain Management and Logistic', NULL
+SELECT 'Laboratorium Supply Chain Management and Logistic', ''
 WHERE NOT EXISTS (SELECT 1 FROM laboratorium WHERE nama_lab = 'Laboratorium Supply Chain Management and Logistic');
 
 INSERT INTO laboratorium (nama_lab, fungsi_lab)
-SELECT 'Laboratorium Inovasi Industri Kreatif dan Kewirausahaan', NULL
+SELECT 'Laboratorium Inovasi Industri Kreatif dan Kewirausahaan', ''
 WHERE NOT EXISTS (SELECT 1 FROM laboratorium WHERE nama_lab = 'Laboratorium Inovasi Industri Kreatif dan Kewirausahaan');
 
 INSERT INTO laboratorium (nama_lab, fungsi_lab)
-SELECT 'Laboratorium Sistem Informasi dan Enterprise Resource Planning', NULL
+SELECT 'Laboratorium Sistem Informasi dan Enterprise Resource Planning', ''
 WHERE NOT EXISTS (SELECT 1 FROM laboratorium WHERE nama_lab = 'Laboratorium Sistem Informasi dan Enterprise Resource Planning');
 
 INSERT INTO ruangan (status_ruangan, kapasitas, nama_ruangan, id_lab, foto)
